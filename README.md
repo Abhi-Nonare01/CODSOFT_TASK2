@@ -34,3 +34,13 @@ src
 │
 └── utils
        ThemeManager.java         # Singleton Color & Typography State
+```
+
+
+ScreenShots:
+
+<img width="1053" height="632" alt="image" src="https://github.com/user-attachments/assets/16396981-9c59-444b-9f80-96555bc1cc69" />
+
+<img width="945" height="644" alt="image" src="https://github.com/user-attachments/assets/cef53cba-5789-41c7-a190-62ffbd525c27" />
+
+
