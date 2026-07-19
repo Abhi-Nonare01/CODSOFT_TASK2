@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * GradeMaster2026 Core Logic and Dashboard.
- * Implements clean architecture, dynamic UI generation, rigorous validation, and aesthetic reporting.
- * Now includes Subject Name tracking along with Subject Marks.
+ * Implements dynamic UI generation, rigorous validation, and aesthetic reporting.
+ * Now supports dynamically adding subjects at any time from the dashboard.
  */
 public class GradeCalculator extends GradientPanel {
 
@@ -30,6 +30,7 @@ public class GradeCalculator extends GradientPanel {
 
     // View 2 Components: Calculator & Results
     private JPanel dynamicSubjectsPanel;
+    private JScrollPane scrollPane;
     private final List<SubjectRow> subjectRows = new ArrayList<>();
 
     // Result Displays
@@ -66,11 +67,13 @@ public class GradeCalculator extends GradientPanel {
         header.setLayout(new BorderLayout());
         header.setBorder(new EmptyBorder(15, 30, 15, 30));
 
-        JLabel title = new JLabel("🎓 GradeMaster 2026");
+        // Clean Text Title (Removed Emoji)
+        JLabel title = new JLabel("GradeMaster 2026");
         title.setFont(ThemeManager.getInstance().getHeaderFont());
         title.setForeground(ThemeManager.getInstance().getTextPrimary());
 
-        RoundedButton themeBtn = new RoundedButton("🌓 Toggle Theme",
+        // Clean Text Button (Removed Emoji)
+        RoundedButton themeBtn = new RoundedButton("Toggle Theme",
                 new Color(71, 85, 105), new Color(100, 116, 139));
         themeBtn.addActionListener(e -> toggleTheme());
         themeBtn.setPreferredSize(new Dimension(150, 40));
@@ -93,8 +96,10 @@ public class GradeCalculator extends GradientPanel {
         card.setBorder(new EmptyBorder(50, 60, 50, 60));
         card.setPreferredSize(new Dimension(500, 350));
 
-        JLabel iconLabel = new JLabel("📚", SwingConstants.CENTER);
-        iconLabel.setFont(new Font("Segoe UI", Font.PLAIN, 48));
+        // Clean Text Icon instead of Emoji
+        JLabel iconLabel = new JLabel("A+", SwingConstants.CENTER);
+        iconLabel.setFont(new Font("Segoe UI", Font.BOLD, 56));
+        iconLabel.setForeground(ThemeManager.getInstance().getAccentColor());
         iconLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel title = new JLabel("Welcome to GradeMaster");
@@ -147,7 +152,7 @@ public class GradeCalculator extends GradientPanel {
         wrapper.setOpaque(false);
         wrapper.setBorder(new EmptyBorder(20, 30, 30, 30));
 
-        // LEFT: Input Area (Made wider to fit Subject Name + Marks)
+        // LEFT: Input Area
         GlassPanel inputCard = new GlassPanel(20);
         inputCard.setLayout(new BorderLayout());
         inputCard.setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -162,7 +167,7 @@ public class GradeCalculator extends GradientPanel {
         dynamicSubjectsPanel.setLayout(new BoxLayout(dynamicSubjectsPanel, BoxLayout.Y_AXIS));
         dynamicSubjectsPanel.setOpaque(false);
 
-        JScrollPane scrollPane = new JScrollPane(dynamicSubjectsPanel);
+        scrollPane = new JScrollPane(dynamicSubjectsPanel);
         scrollPane.setOpaque(false);
         scrollPane.getViewport().setOpaque(false);
         scrollPane.setBorder(null);
@@ -170,18 +175,23 @@ public class GradeCalculator extends GradientPanel {
 
         inputCard.add(scrollPane, BorderLayout.CENTER);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 15));
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 15));
         btnPanel.setOpaque(false);
 
-        RoundedButton calcBtn = new RoundedButton("Calculate Results");
-        calcBtn.setPreferredSize(new Dimension(200, 45));
+        RoundedButton addSubjBtn = new RoundedButton("+ Add Subject", ThemeManager.getInstance().getInfoColor(), ThemeManager.getInstance().getInfoColor().darker());
+        addSubjBtn.setPreferredSize(new Dimension(140, 45));
+        addSubjBtn.addActionListener(e -> addNewSubjectRow());
+
+        RoundedButton calcBtn = new RoundedButton("Calculate");
+        calcBtn.setPreferredSize(new Dimension(160, 45));
         calcBtn.addActionListener(e -> calculateResults());
 
         RoundedButton resetBtn = new RoundedButton("Reset",
                 ThemeManager.getInstance().getErrorColor(), ThemeManager.getInstance().getErrorColor().brighter());
-        resetBtn.setPreferredSize(new Dimension(120, 45));
+        resetBtn.setPreferredSize(new Dimension(100, 45));
         resetBtn.addActionListener(e -> resetDashboard());
 
+        btnPanel.add(addSubjBtn);
         btnPanel.add(calcBtn);
         btnPanel.add(resetBtn);
         inputCard.add(btnPanel, BorderLayout.SOUTH);
@@ -208,7 +218,7 @@ public class GradeCalculator extends GradientPanel {
 
         JPanel statsGrid = new JPanel(new GridLayout(3, 2, 20, 20));
         statsGrid.setOpaque(false);
-        statsGrid.setMaximumSize(new Dimension(500, 250)); // Wider to fit subject names in high/low
+        statsGrid.setMaximumSize(new Dimension(500, 250));
 
         totalMarksValue = createStatBox(statsGrid, "Total Marks", "0 / 0", ThemeManager.getInstance().getInfoColor());
         averageValue = createStatBox(statsGrid, "Average %", "0.0%", ThemeManager.getInstance().getTextPrimary());
@@ -299,35 +309,48 @@ public class GradeCalculator extends GradientPanel {
         dynamicSubjectsPanel.removeAll();
         subjectRows.clear();
 
-        for (int i = 1; i <= count; i++) {
-            JPanel row = new JPanel(new BorderLayout(15, 0));
-            row.setOpaque(false);
-            row.setBorder(new EmptyBorder(10, 10, 10, 10));
-
-            JLabel subLabel = new JLabel("Subject " + i + ":");
-            subLabel.setFont(ThemeManager.getInstance().getBoldFont());
-            subLabel.setForeground(ThemeManager.getInstance().getTextPrimary());
-            subLabel.setPreferredSize(new Dimension(80, 40));
-
-            // Panel to hold both Subject Name and Subject Marks side-by-side
-            JPanel fieldsPanel = new JPanel(new GridLayout(1, 2, 10, 0));
-            fieldsPanel.setOpaque(false);
-
-            RoundedTextField nameField = new RoundedTextField(15, "Subject Name");
-            RoundedTextField marksField = new RoundedTextField(10, "Marks (0-100)");
-
-            fieldsPanel.add(nameField);
-            fieldsPanel.add(marksField);
-
-            row.add(subLabel, BorderLayout.WEST);
-            row.add(fieldsPanel, BorderLayout.CENTER);
-
-            dynamicSubjectsPanel.add(row);
-            subjectRows.add(new SubjectRow(nameField, marksField));
+        for (int i = 0; i < count; i++) {
+            addNewSubjectRow();
         }
+    }
+
+    /**
+     * Dynamically adds a new Subject Input Row to the UI.
+     */
+    private void addNewSubjectRow() {
+        int index = subjectRows.size() + 1;
+        JPanel row = new JPanel(new BorderLayout(15, 0));
+        row.setOpaque(false);
+        row.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JLabel subLabel = new JLabel("Subject " + index + ":");
+        subLabel.setFont(ThemeManager.getInstance().getBoldFont());
+        subLabel.setForeground(ThemeManager.getInstance().getTextPrimary());
+        subLabel.setPreferredSize(new Dimension(80, 40));
+
+        JPanel fieldsPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+        fieldsPanel.setOpaque(false);
+
+        RoundedTextField nameField = new RoundedTextField(15, "Subject Name");
+        RoundedTextField marksField = new RoundedTextField(10, "Marks (0-100)");
+
+        fieldsPanel.add(nameField);
+        fieldsPanel.add(marksField);
+
+        row.add(subLabel, BorderLayout.WEST);
+        row.add(fieldsPanel, BorderLayout.CENTER);
+
+        dynamicSubjectsPanel.add(row);
+        subjectRows.add(new SubjectRow(nameField, marksField));
 
         dynamicSubjectsPanel.revalidate();
         dynamicSubjectsPanel.repaint();
+
+        // Auto-scroll to bottom when new subject is added
+        SwingUtilities.invokeLater(() -> {
+            JScrollBar vertical = scrollPane.getVerticalScrollBar();
+            vertical.setValue(vertical.getMaximum());
+        });
     }
 
     /**
@@ -341,6 +364,11 @@ public class GradeCalculator extends GradientPanel {
         String lowestSubjName = "";
 
         int subjectsCount = subjectRows.size();
+        if (subjectsCount == 0) {
+            showError("Please add at least one subject.");
+            return;
+        }
+
         int maxPossibleMarks = subjectsCount * 100;
         boolean hasFailedSubject = false;
 
@@ -396,7 +424,6 @@ public class GradeCalculator extends GradientPanel {
         averageValue.setText(String.format("%.2f %%", averagePercentage));
         gradeValue.setText(grade);
 
-        // Update highest/lowest with subject names dynamically
         highestValue.setText(highest + " (" + highestSubjName + ")");
         lowestValue.setText(lowest + " (" + lowestSubjName + ")");
 
