@@ -1,7 +1,6 @@
 ---
 
 ### Task 2: Student Grade Calculator (GradeMaster 2026)
-Is text ko copy karke apne **Task 2** (GradeMaster) ki `README.md` file me paste karein:
 
 ```markdown
 # GradeMaster 2026 - Student Grade Calculator 🎓
